@@ -1,20 +1,20 @@
-PROJECT TITLE & DESCRIPTION
+PROJECT TITLE & DESCRIPTION:
 Asset Pro is a full-stack web application designed to help users organize, manage, and track assets and metrics. The application provides fully customizable templates, historical record tracking, and administrative tools for managing user accounts and permissions.
 
 
-FEATURES
+FEATURES:
 Users are able to create and manage asset templates, enter and update asset information, and organize and track asset records. They are also able to create and manage metric templates for a specific asset, enter and update metric information, and track historical metric data. In the history section they are able to view records on all asset and metrics and export records to a CSV file. Under user administration, user's with access are able to create new user accounts, edit profile information, manage permissions and delete accounts.
 
 
-TECHNOLOGIES USED
+TECHNOLOGIES USED:
 Technologies used for the frontend are HTML, CSS, and JavaScript. Backend used Node.js and Hapi.js. Database used MongoDB. Version control is done with Git and GitHub.
 
 
-MY CONTRIBUTIONS
+MY CONTRIBUTIONS:
 This project was developed as a collaborate software engineering capstone project by a team of 5 people. It demonstrates full-stack web development, database integration, CRUD operations, and user administration. On this team, I served as the scrum master,took more of the front-end responsibilities, and contributed to both technical development and project coordination. On the original deployment of this project I designed and implemented user interfaces for creating, editing, and filling both asset templates and metric templates. I also helped integrate front-end functionality with backend API endpoints. Following the completion of the original capstone project, I continue to develop this project independently to improve functionality and usability. I redesigned application interfaces, expanded administrative functionality, implemented more backend API endpoints, enhanced error handling, and prepared the application for presentation through GitHub.
 
 
-PREREQUISITES & INSTALLATION
+PREREQUISITES & INSTALLATION:
 Prerequisites include Node.js and npm, as well as MongoDB running locally.
 
 To install Asset Pro:
@@ -27,8 +27,8 @@ To install Asset Pro:
 This application requires a local MongoDB database and appropriate sample data. Database contents are not included in this repository.
 
 
-USAGE & EXAMPLES
-![Asset Pro Dashboard](screenshots/dashboard)
+USAGE & EXAMPLES:
+![Asset Pro Dashboard](capstone/screenshots/dashboard)
 
 1. Creating an Asset Template:
 An organization wants to keep track of its company vehicles. A user can create a customizable asset template containing fields such as VIN number, make and model, license plate number, and mileage. Users can also choose which field becomes the identifier for asset information.Once the templace is created, users can reuse it to record information for multiple company vehicles without recreating the form each time.
@@ -73,16 +73,16 @@ Administrators can manage employee accounts through the administrative interface
 ![Manage Permissions](capstone/screenshots/managePermissions.png)
 
 
-SECURITY AND DEPLOYMENT STATUS
+SECURITY AND DEPLOYMENT STATUS:
 Asset Pro is a capstone project intended for local development and demonstration. This current implementation requires addition security work before public deployment, including secure password storage, authenticated sessions, and server-side authorization for administrative operations.
 
 
-FUTURE IMPROVEMENTS
+FUTURE IMPROVEMENTS:
 - Implementing secure authentication and password hashing.
 - Enforce user permissions on the server.
 - Improve form validation and error handling.
 - Deploy a secured version of the application.
 
 
-ACKNOWLEDGEMENTS
+ACKNOWLEDGEMENTS:
 I would like to credit my original capstone team Brandon R., Daniel J., Mark J., and Daniel C. in helping contribute to this project as a whole. We have previously discussed the improvements we would like to add to this project and have allowed me to continue to work on it following our time in school. 
