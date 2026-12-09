@@ -28,7 +28,7 @@ This application requires a local MongoDB database and appropriate sample data. 
 
 
 USAGE & EXAMPLES:
-![Asset Pro Dashboard](capstone/screenshots/dashboard)
+![Asset Pro Dashboard](capstone/screenshots/dashboard.png)
 
 1. Creating an Asset Template:
 An organization wants to keep track of its company vehicles. A user can create a customizable asset template containing fields such as VIN number, make and model, license plate number, and mileage. Users can also choose which field becomes the identifier for asset information.Once the templace is created, users can reuse it to record information for multiple company vehicles without recreating the form each time.
