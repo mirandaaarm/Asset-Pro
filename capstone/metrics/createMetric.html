@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metric Menu | Register Metric</title>
+
+  <!-- shared API functions to read/write data -->
+  <script src="../API_Functions/postRecords.js"></script>
+
+  <!-- shared styling -->
+  <link rel="stylesheet" href="../sharedComponents/topBar.css" />
+  <link rel="stylesheet" href="../sharedComponents/formContainer.css" />
+
+  <!-- logout button functionality -->
+  <script src="../sharedComponents/logout.js"></script>
+
+  <script src="../API_Functions/metrics.js"></script>
+
+  <style>
+    /* ------- template selector ------------ */
+    .form-container label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #333;
+      font-weight: 600;
+    }
+
+    #formSelector {
+      width: 50%;
+      padding: 0.8rem 0.9rem;
+      margin-bottom: 1.75rem;
+      box-sizing: border-box;
+
+      color: #333;
+      background-color: white;
+
+      border: 1px solid #ccc;
+      border-radius: 6px;
+
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    #formSelector:focus {
+      outline: none;
+      border-color: #3e50d3;
+      box-shadow: 0 0 0 3px rgba(62, 80, 211, 0.14);
+    }
+
+    /* "Asset Name" title and input */
+    #template-title {
+      width: 90%;
+      padding: 0.85rem 1rem;
+      box-sizing: border-box;
+
+      font-size: 1rem;
+      font-family: inherit;
+
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    #template-title:focus {
+      border-color: #3e50d3;
+      box-shadow: 0 0 0 3px rgba(62, 80, 211, 0.14);
+    }
+
+    /* -------- dynamic fields ------------ */
+    .new-field {
+      width: 100%;
+      margin: 0 0 0.75rem;
+
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .new-field input {
+      flex: 1;
+      width: auto;
+      margin: 0;
+      padding: 0.75rem 0.85rem;
+
+      font-size: 1rem;
+      font-family: inherit;
+
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .new-field input:focus {
+      outline: none;
+      border-color: #3e50d3;
+      box-shadow: 0 0 0 3px rgba(62, 80, 211, 0.12);
+    }
+
+    /* ---------- delete buttons ------------ */
+    .delete-button {
+      width: 38px;
+      height: 38px;
+
+      background-color: rgba(231, 140, 140, 0.178);
+      color: #b42318;
+      border: 1px solid #b42318;
+      border-radius: 6px;
+
+      cursor: pointer;
+    }
+
+    .delete-button:hover {
+      background-color: #fff1f0;
+    }
+
+    /* -------- action buttons ------------- */
+    #newField-btn,
+    #clearFields-btn,
+    #saveTemplate-btn,
+    .success-buttons button {
+      padding: 0.75rem 1rem;
+
+      border-radius: 6px;
+      cursor: pointer;
+
+      font-size: 0.95rem;
+      font-family: inherit;
+
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    /* grouping add new field and clear all fields buttons */
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* grouping metric title and input line */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    /* primary buttons */
+    #newField-btn,
+    #saveTemplate-btn {
+      background-color: #3e50d3;
+      color: white;
+      border: 1px solid #3e50d3;
+    }
+
+    #newField-btn:hover,
+    #saveTemplate-btn:hover {
+      background-color: #222e86;
+      border-color: #222e86;
+    }
+
+    #saveTemplate-btn {
+      margin-top: 1rem;
+    }
+
+    /* secondary buttons */
+    #clearFields-btn {
+      background-color: white;
+      color: #222e86;
+      border: 1px solid #222e86;
+    }
+
+    #clearFields-btn:hover {
+      background-color: #f3f4ff;
+    }
+
+    /* ------------ success message ------------ */
+    #success-message {
+      margin-top: 1.75rem;
+    }
+
+    .success-card {
+      padding: 1.25rem 1.5rem;
+
+      background-color: #eef8ef;
+      border: 1px solid #cce8d2;
+      border-left: 4px solid #28a745;
+      border-radius: 8px;
+    }
+
+    .success-card h3 {
+      margin: 0 0 0.75rem;
+      color: #1d7a33;
+    }
+
+    .success-card p {
+      margin: 0.5rem 0;
+      line-height: 1.5;
+    }
+
+    .success-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .success-buttons button {
+      background-color: white;
+      color: #222e86;
+      border: 1px solid #222e86;
+    }
+
+    .success-buttons button:hover {
+      background-color: #f3f4ff;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- top bar section -->
+  <div class="top-bar">
+    <div class="top-bar-section left">
+      <button class="back-btn" onclick="window.location.href='../index.html'">← Back to Main Menu</button>
+    </div>
+
+    <div class="top-bar-section center">
+      <button class="top-title reset-btn" onclick="window.location.href='metrics.html'">Metric Menu</button>
+    </div>
+
+    <div class="top-bar-section right">
+      <button class="logout-btn">Log Out</button>
+    </div>
+  </div>
+
+  <!-- button row section -->
+  <div id="metric-bar-placeholder"></div>
+
+  <!-- dynamic view container -->
+  <div id="view-container">
+    <div class="form-container">
+      <div class="form-header">
+        <h1>Register a Metric Template</h1>
+
+        <p> Select the asset this metric belongs to, then add the repeating
+          information you want to track over time.
+        </p>
+      </div>
+
+      <!-- Form selector dropdown -->
+      <label for="formSelector">Select an Asset:</label>
+      <select id="formSelector">
+        <option value="">-- Select --</option>
+      </select>
+
+      <!-- input title and field -->
+      <div class="form-group">
+        <label for="template-title">Metric Title:</label>
+
+        <input type="text" id="template-title" placeholder="For example: Daily Work Record or Vehicle Inspection">
+      </div>
+
+      <!-- button wrapper -->
+      <div class="form-actions">
+        <button id="newField-btn" type="button"> Add New Field </button>
+
+        <button id="clearFields-btn" type="button" class="secondary-btn"> Clear All Fields </button>
+      </div>
+
+      <!-- container for dynamic fields -->
+      <div id="field-container"></div>
+
+      <!-- sending completed template to back end -->
+      <button id="saveTemplate-btn" type="button"> Save Metric </button>
+
+      <!-- inserting success message -->
+      <div id="success-message"></div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // function for page navigation
+    function navigateTo(page) {
+      window.location.href = page + ".html";
+    }
+
+    // inserting metricBar into placeholder
+    fetch('/sharedComponents/metricBar.html')
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById('metric-bar-placeholder').innerHTML = html;
+      })
+      .catch(err => {
+        console.error("Metric bar failed to load:", err);
+      });
+
+    // function for success message
+    function showSuccessMessage(metricTitle) {
+      const message = document.getElementById("success-message");
+
+      message.innerHTML = `
+        <div class="success-card">
+
+            <h3>Metric created successfully!</h3>
+
+            <p>
+                <strong>${metricTitle}</strong> has been added as a new metric.
+            </p>
+
+            <p>
+                Visit <strong>Edit</strong> if you'd like to make changes, or
+                <strong>Fill</strong> to begin entering information.
+            </p>
+
+            <div class="success-buttons">
+
+                <button onclick="window.location.href='editMetric.html'">
+                    Edit Metric
+                </button>
+
+                <button onclick="window.location.href='fillMetric.html'">
+                    Fill Metric
+                </button>
+
+            </div>
+
+        </div>
+    `;
+    }
+
+    async function initializeEverything() {
+      const x = await getTemplates();
+      populateTemplateDropdown(x);
+      initializeCreateMetric();
+    }
+
+    function populateTemplateDropdown(templatesData) {
+      const dropdown = document.getElementById("formSelector");
+
+      templatesData.forEach((template) => {const option = document.createElement("option");
+        option.value = template._id;
+        option.textContent = template.title;
+
+        dropdown.appendChild(option);
+      });
+    }
+
+    function initializeCreateMetric() {
+      const addNewFieldButton = document.getElementById("newField-btn");
+      const fieldsContainer = document.getElementById("field-container");
+      const clearFieldsButton = document.getElementById("clearFields-btn");
+      const saveTemplateButton = document.getElementById("saveTemplate-btn");
+
+      addNewFieldButton.addEventListener("click", () => {
+        const wrapper = document.createElement("div");
+        wrapper.classList.add("new-field");
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.classList.add("form-field");
+        input.placeholder = "Enter text here";
+
+        const del = document.createElement("button");
+        del.textContent = "X";
+        del.classList.add("delete-button");
+        del.addEventListener("click", () => wrapper.remove());
+
+        wrapper.append(input, del);
+        fieldsContainer.appendChild(wrapper);
+      });
+
+      clearFieldsButton.addEventListener("click", () => {fieldsContainer.innerHTML = "";});
+
+      saveTemplateButton.addEventListener("click", () => {
+        const templateTitle = document.getElementById("template-title").value.trim();
+        if (!templateTitle) {
+          alert("Error: Please enter a title before saving.");
+          return;
+        }
+
+        // get selected template _id
+        const selectedTemplateId = document.getElementById("formSelector").value;
+        if (!selectedTemplateId) {
+          alert("Error: Please select a template from the dropdown.");
+          return;
+        }
+
+        // gather field values
+        const fieldValues = Array.from(
+          fieldsContainer.querySelectorAll(".form-field")
+        ).map(f => f.value.trim()).filter(v => v);
+
+        if (fieldValues.length === 0) {
+          alert("Error: Add at least one non-empty field.");
+          return;
+        }
+
+        // build your JSON object including templateId
+        const metricObj = {
+          MetricTitle: templateTitle,
+          timestamp: new Date().toLocaleString(),
+          userId: 0,
+          templateId: selectedTemplateId,
+          fieldValues: fieldValues
+        };
+
+        //Send metricObj to server
+        addMetricTemplate(metricObj);
+
+        console.log("Created metric object:", metricObj);
+
+        // clear form
+        fieldsContainer.innerHTML = "";
+        document.getElementById("template-title").value = "";
+        document.getElementById("formSelector").value = "";
+
+        // displaying confirmation
+        showSuccessMessage(templateTitle);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeEverything();
+    });
+
+  </script>
+
+</body>
+
+</html>

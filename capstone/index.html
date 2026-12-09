@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Page</title>
+
+    <link rel="stylesheet" href="./sharedComponents/topBar.css">
+    <script src="./sharedComponents/logout.js"></script>
+
+    <style>
+        /* center title for navbar */
+        .top-title {
+            font-size: 22px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        html {
+            min-height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+        }
+
+        .dashboard {
+            width: min(1000px, 100%);
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            box-sizing: border-box;
+        }
+
+        .dashboard-text {
+            max-width: 700px;
+            margin: 0 auto 3rem;
+            text-align: center;
+        }
+
+        .dashboard-text h1 {
+            margin: 0 0 1rem;
+            font-size: 2.25rem;
+            color: #222e86;
+        }
+
+        .dashboard-text p {
+            margin: 0;
+            color: #5f6368;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.5rem;
+        }
+
+        .dashboard-card {
+            min-height: 170px;
+            padding: 1.75rem;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 0.75rem;
+
+            background-color: white;
+            color: inherit;
+            text-align: left;
+
+            border: 1px solid #dedede;
+            border-left: 3.5px solid #222e86;
+            border-radius: 12px;
+            cursor: pointer;
+
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+
+            transition:
+                box-shadow 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .dashboard-card:hover {
+            background-color: #f4f5ff;
+            border-color: #3e50d3;
+        }
+
+        .card-title {
+            color: #222e86;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .card-description {
+            color: #5f6368;
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        /* stacking cards for narrow browsers */
+        @media (max-width: 700px) {
+            .dashboard {
+                padding: 2rem 1rem 3rem;
+            }
+
+            .dashboard-text {
+                margin-bottom: 2rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-card {
+                min-height: 145px;
+            }
+
+            .dashboard-text h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-bar">
+        <div class="top-bar-section left"></div>
+
+        <div class="top-bar-section center">
+            <p class="top-title">Welcome <span id="username"></span></p>
+        </div>
+
+        <div class="top-bar-section right">
+            <button class="logout-btn">Log Out</button>
+        </div>
+    </div>
+
+    <main class="dashboard">
+        <section class="dashboard-text">
+            <h1>Asset Pro Dashboard</h1>
+
+            <p> Create customizable asset profiles, track repeating metrics, review
+                historical records, and manage user access.
+            </p>
+        </section>
+
+        <section class="dashboard-grid">
+            <!-- assets card -->
+            <button class="dashboard-card" onclick="navigateTo('assets')">
+                <span class="card-title">Assets</span>
+                <span class="card-description"> Create asset templates and manage
+                    one-time information.
+                </span>
+            </button>
+
+            <!-- metrics card -->
+            <button class="dashboard-card" onclick="navigateTo('metrics')">
+                <span class="card-title">Metrics</span>
+                <span class="card-description"> Build and complete templates for repeating
+                    information about your asset.
+                </span>
+            </button>
+
+            <!-- history card -->
+            <button class="dashboard-card" onclick="navigateTo('history')">
+                <span class="card-title">History</span>
+                <span class="card-description"> Review registered assets and previously
+                    submitted metric records.
+                </span>
+            </button>
+
+            <!-- admin card -->
+            <button id="admin-card" class="dashboard-card" onclick="navigateTo('admin')">
+                <span class="card-title">Admin</span>
+                <span class="card-description"> Create users and manage application permissions.
+                </span>
+            </button>
+
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // defining name
+            const storedValue = localStorage.getItem("loggedInUserID");
+
+            if (!storedValue) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            const currentUser = JSON.parse(storedValue);
+
+            // grab the span and update text
+            const usernameSpan = document.getElementById("username");
+            usernameSpan.textContent = `${currentUser.firstName}!`;
+
+            const adminCard = document.getElementById("admin-card");
+
+            if (!currentUser.permissions?.canEditUserInfo) {
+                adminCard.hidden = true;
+            }
+
+        });
+
+        function navigateTo(page) {
+            window.location.href = page + "/" + page + ".html";
+        }
+    </script>
+</body>
+
+</html>

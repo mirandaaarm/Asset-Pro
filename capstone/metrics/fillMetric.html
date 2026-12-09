@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metric Menu | Fill Metric</title>
+
+  <!-- shared API functions to read/write data -->
+  <script src="../API_Functions/postRecords.js"></script>
+
+  <!-- shared styling -->
+  <link rel="stylesheet" href="../sharedComponents/topBar.css" />
+  <link rel="stylesheet" href="../sharedComponents/formContainer.css" />
+
+  <!-- logout button functionality -->
+  <script src="../sharedComponents/logout.js"></script>
+
+  <script src="../API_Functions/metrics.js"></script>
+
+  <style>
+    /* ------- template selectors ------------ */
+    .form-container label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #333;
+      font-weight: 600;
+    }
+
+    #assetSelector,
+    #metricSelector,
+    #recordSelector {
+      width: 50%;
+      padding: 0.8rem 0.9rem;
+      margin-bottom: 1.75rem;
+      box-sizing: border-box;
+
+      color: #333;
+      background-color: white;
+
+      border: 1px solid #ccc;
+      border-radius: 6px;
+
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    #assetSelector:focus,
+    #metricSelector:focus,
+    #recordSelector:focus {
+      outline: none;
+      border-color: #3e50d3;
+      box-shadow: 0 0 0 3px rgba(62, 80, 211, 0.14);
+    }
+
+    /* ------- form area --------- */
+    #field-container {
+      margin-top: 0;
+      padding-top: 0;
+      color: #333;
+    }
+
+    #field-container h3 {
+      margin: 0 0 1.25rem;
+      color: #222e86;
+      font-size: 1.2rem;
+      font-style: normal;
+    }
+
+    /* --------- dynamic fields ---------- */
+    .field-entry {
+      margin-bottom: 1rem;
+    }
+
+    .field-entry input {
+      flex: 1;
+      width: auto;
+      padding: 0.8rem 0.9rem;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .field-entry input:focus {
+      outline: none;
+      border-color: #3e50d3;
+      box-shadow: 0 0 0 3px rgba(62, 80, 211, 0.14);
+    }
+
+    #field-container.active {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e5e5;
+    }
+
+    /* ---- actions buttons --------- */
+    #submitMetric-btn {
+      padding: 0.75rem 1rem;
+
+      border-radius: 6px;
+      cursor: pointer;
+
+      font-family: inherit;
+      font-size: 0.95rem;
+
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    #submitMetric-btn {
+      background-color: #3e50d3;
+      color: white;
+      border: 1px solid #3e50d3;
+    }
+
+    #submitMetric-btn:hover {
+      background-color: #222e86;
+      border-color: #222e86;
+    }
+
+    /* success message */
+    #success-message {
+      margin-top: 1.75rem;
+    }
+
+    .success-card {
+      padding: 1.25rem 1.5rem;
+
+      background-color: #eef8ef;
+      border: 1px solid #cce8d2;
+      border-left: 4px solid #28a745;
+      border-radius: 8px;
+    }
+
+    .success-card h3 {
+      margin: 0 0 0.75rem;
+      color: #1d7a33;
+    }
+
+    .success-card p {
+      margin: 0.5rem 0;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- top bar section -->
+  <div class="top-bar">
+    <div class="top-bar-section left">
+      <button class="back-btn" onclick="window.location.href='../index.html'">← Back to Main Menu</button>
+    </div>
+
+    <div class="top-bar-section center">
+      <button class="top-title reset-btn" onclick="window.location.href='metrics.html'">Metric Menu</button>
+    </div>
+
+    <div class="top-bar-section right">
+      <button class="logout-btn">Log Out</button>
+    </div>
+  </div>
+
+  <!-- button row section -->
+  <div id="metric-bar-placeholder"></div>
+
+  <!-- Main content -->
+  <div id="view-container">
+    <div class="form-container">
+      <div class="form-header">
+        <h1>Fill a Metric</h1>
+
+        <p> Select the asset this metric belongs to, then select the associated metric template to
+          fill out the form.
+        </p>
+      </div>
+
+      <!-- Form selector dropdown -->
+      <!-- asset -->
+      <label for="assetSelector">Select an Asset:</label>
+      <select id="assetSelector">
+        <option value="">-- Select--</option>
+      </select>
+
+      <!-- Specific filled asset -->
+      <label for="recordSelector">Select a Record:</label>
+      <select id="recordSelector" disabled>
+        <option value="">-- Select --</option>
+      </select>
+
+      <!-- metric -->
+      <label for="metricSelector">Select a Metric:</label>
+      <select id="metricSelector" disabled>
+        <option value="">-- Select --</option>
+      </select>
+
+
+      <!-- Dynamic field area -->
+      <div id="field-container"></div>
+
+      <!-- save button; hidden until metric template is chosen -->
+      <button id="submitMetric-btn" type="button" hidden>
+        Save Metric
+      </button>
+
+      <!-- success message -->
+      <div id="success-message"></div>
+
+    </div>
+  </div>
+
+  <script>
+    // function for page navigation
+    function navigateTo(page) {
+      window.location.href = page + ".html";
+    }
+
+    // inserting metricBar into placeholder
+    fetch('/sharedComponents/metricBar.html')
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById('metric-bar-placeholder').innerHTML = html;
+      })
+      .catch(err => {
+        console.error("Metric bar failed to load:", err);
+      });
+
+    // asset templates
+    let assetTemplates = [];
+
+    // metric templates
+    let metricTemplates = [];
+
+    // populating template dropdowns ------
+
+    function populateAssetDropdown() {
+      const assetDropdown =
+        document.getElementById("assetSelector");
+
+      // Reset dropdown before inserting current data
+      assetDropdown.innerHTML =
+        '<option value="">-- Select --</option>';
+
+      assetTemplates.forEach((asset) => {
+        const option = document.createElement("option");
+
+        option.value = asset._id;
+        option.textContent = asset.title;
+
+        assetDropdown.appendChild(option);
+      });
+    }
+
+    function populateMetricDropdown(assetId) {
+      const metricDropdown =
+        document.getElementById("metricSelector");
+
+      // Reset the dropdown every time a new asset is selected
+      metricDropdown.innerHTML =
+        '<option value="">-- Select --</option>';
+
+      // Find metric templates associated with the selected asset template
+      const matchingMetrics = metricTemplates.filter(
+        (metric) => metric.templateId === assetId
+      );
+
+      matchingMetrics.forEach((metric) => {
+        const option = document.createElement("option");
+
+        // Store the metric template's MongoDB ID
+        option.value = metric._id;
+
+        // Display the readable metric title
+        option.textContent = metric.MetricTitle;
+
+        metricDropdown.appendChild(option);
+      });
+    }
+
+    // success message
+    function showSuccessMessage(metricTitle) {
+      const messageContainer = document.getElementById("success-message");
+
+      messageContainer.innerHTML = `
+        <div class="success-card">
+            <h3>Metric added successfully!</h3>
+
+            <p>
+                A new <strong>${metricTitle}</strong> has been entered.
+            </p>
+
+            <p>
+                Visit <strong>History</strong> to review the
+                information you submitted.
+            </p>
+        </div>
+    `;
+    }
+
+    async function initializeFillMetric() {
+      const assetDropdown = document.getElementById('assetSelector');
+      const recordDropdown = document.getElementById('recordSelector');
+      const metricDropdown = document.getElementById('metricSelector');
+      const fieldsContainer = document.getElementById('field-container');
+      const submitButton = document.getElementById('submitMetric-btn');
+
+      let templates = [];
+      let metrics = [];
+
+      // 1) Load all assets/templates
+      try {
+        templates = await getTemplates();
+      } catch (err) {
+        console.error('Error fetching templates:', err);
+      }
+
+      // Populate asset dropdown
+      assetDropdown.innerHTML = '<option value="">-- Select-- </option>';
+      templates.forEach(template => {
+        const option = document.createElement('option');
+        option.value = template._id;
+        option.textContent = template.title;
+        assetDropdown.appendChild(option);
+      });
+
+      // helper to reset record & metric selects
+      function resetRecordAndMetric() {
+        recordDropdown.innerHTML = '<option value="">-- Select --</option>';
+        recordDropdown.disabled = true;
+        metricDropdown.innerHTML = '<option value="">-- Select -- </option>';
+        metricDropdown.disabled = true;
+
+        // resetting
+        fieldsContainer.innerHTML = '';
+        fieldsContainer.classList.remove("active");
+        submitButton.hidden = true; // Hide Save button because there is no active metric
+      }
+      resetRecordAndMetric();
+
+      // 2) When asset is selected, fetch its records
+      assetDropdown.addEventListener('change', async () => {
+        // Clear previous success message when starting a new entry
+        document.getElementById("success-message").innerHTML = "";
+
+        const assetTitle = assetDropdown.options[assetDropdown.selectedIndex].text;
+        const assetId = assetDropdown.value;
+        const selectedTemplate = templates.find(template => template._id === assetId);
+        const displayField = selectedTemplate?.displayField;
+
+        resetRecordAndMetric();
+        if (!assetId) return;
+
+        let records = [];
+        try {
+          records = await getRecordsbyTitle(assetTitle);
+        } catch (err) {
+          console.error('Error fetching records:', err);
+        }
+
+        recordDropdown.innerHTML = '<option value="">Select</option>';
+        records.forEach(rec => {
+          const o = document.createElement('option');
+          o.value = rec._id;
+          o.textContent = rec[displayField] || "Unnamed Record";
+          recordDropdown.appendChild(o);
+        });
+        recordDropdown.disabled = false;
+      });
+
+      // 3) When record is selected, fetch its metrics by assetId
+      recordDropdown.addEventListener('change', async () => {
+        const assetId = assetDropdown.value;      // ← use assetId here
+        const recordId = recordDropdown.value;
+
+        metricDropdown.innerHTML = '<option value="">Select a metric</option>';
+        fieldsContainer.innerHTML = '';
+        metricDropdown.disabled = true;
+        submitButton.hidden = true;
+        metrics = [];
+
+        if (!recordId) return;
+
+        try {
+          // Pass assetId (first dropdown) into getMetricTemplatesByID
+          metrics = await getMetricTemplatesByID(assetId);
+        } catch (err) {
+          console.error('Error fetching metrics:', err);
+          return;
+        }
+
+        // Populate metric dropdown
+        metrics.forEach(m => {
+          const o = document.createElement('option');
+          o.value = m._id;
+          o.textContent = m.MetricTitle;
+          metricDropdown.appendChild(o);
+        });
+        metricDropdown.disabled = false;
+      });
+
+      // 4) When metric is chosen, render its fields
+      metricDropdown.addEventListener('change', () => {
+        const metricId = metricDropdown.value;
+        fieldsContainer.innerHTML = ''; // clear fields from previously selected metric
+        fieldsContainer.classList.remove("active"); // removing divider from previous metric
+        submitButton.hidden = true; // hiding Save button until a valid metric is selected
+
+        // Find the selected metric template
+        const selected = metrics.find(
+          metric => metric._id === metricId
+        );
+
+        // Stop if no metric is selected
+        if (!selected) {
+          return;
+        }
+
+        // if metric selected, add divider
+        fieldsContainer.classList.add("active");
+
+        // Generate an input for each field in the metric template
+        (selected.fieldValues || []).forEach((field, index) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "field-entry";
+
+          const inputId = `metric-field-${index}`;
+
+          const label = document.createElement("label");
+          label.htmlFor = inputId;
+          label.textContent = field;
+
+          const input = document.createElement("input");
+          input.id = inputId;
+          input.type = "text";
+          input.name = field;
+          input.placeholder = `Enter ${field}`;
+          input.classList.add("form-field");
+          input.required = true;
+
+          wrapper.append(label, input);
+          fieldsContainer.appendChild(wrapper);
+        });
+
+        // A valid metric has been selected, so show Save button
+        submitButton.hidden = false;
+      });
+
+      async function sendToServer(payload) {
+        let response = await addMetricRecord(payload);
+        return response;
+      }
+
+      // 5) Submit handler
+      submitButton.addEventListener('click', async () => {
+        const assetId = assetDropdown.value;
+        const record = recordDropdown.value;
+        const metric = metricDropdown.value;
+        if (!assetId || !record || !metric) {
+          alert('Please select asset, record, and metric.');
+          return;
+        }
+
+        // Build a dict: { label1: value1, label2: value2, ... }
+        const fieldValues = {};
+        fieldsContainer.querySelectorAll('.form-field').forEach(input => {
+          const label = input.placeholder.trim();
+          const val = input.value.trim();
+          if (!val) {
+            // you can choose to reject empty
+            throw new Error(`Please fill in "${label}"`);
+          }
+          fieldValues[label] = val;
+        });
+
+        const payload = {
+          assetType: assetId,
+          record,
+          metricID: metric,
+          timestamp: new Date().toLocaleString(),
+          userId: 0,
+          fieldValues    // now an object instead of an array
+        };
+
+        try {
+          await addMetricRecord(payload);
+
+          // Find the selected metric so we can display its title
+          const selectedMetric = metrics.find(m => m._id === metric);
+
+          // Show success message
+          showSuccessMessage(selectedMetric?.metricTitle || "Metric");
+
+          // Reset dropdowns
+          assetDropdown.selectedIndex = 0;
+          recordDropdown.innerHTML = '<option value="">-- Select --</option>';
+          recordDropdown.disabled = true;
+          metricDropdown.innerHTML = '<option value="">-- Select --</option>';
+          metricDropdown.disabled = true;
+
+          // Clear dynamic fields and divider
+          fieldsContainer.innerHTML = "";
+          fieldsContainer.classList.remove("active");
+
+          // Hide Save button
+          submitButton.hidden = true;
+        } catch (err) {
+          alert('Failed to save metric:\n' + err.message);
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initializeFillMetric);
+
+  </script>
+</body>
+
+</html>

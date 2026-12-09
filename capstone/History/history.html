@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History Menu</title>
+
+  <!-- shared styling -->
+  <link rel="stylesheet" href="../sharedComponents/topBar.css" />
+  <link rel="stylesheet" href="../sharedComponents/formContainer.css" />
+
+  <!-- logout button functionality -->
+  <script src="../sharedComponents/logout.js"></script>
+
+  <style>
+    .content-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .welcome-text {
+      margin-top: 40px;
+      text-align: center;
+      max-width: 500px;
+      color: #555;
+      font-size: 20px;
+    }
+
+    .dashboard-text {
+      margin-bottom: 40px;
+      max-width: 80%;
+      color: #666;
+      font-size: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- top bar section -->
+  <div class="top-bar">
+    <div class="top-bar-section left">
+      <button class="back-btn" onclick="window.location.href='../index.html'">← Back to Main Menu</button>
+    </div>
+
+    <div class="top-bar-section center">
+      <button class="top-title reset-btn" onclick="resetView()">History Menu</button>
+    </div>
+
+    <div class="top-bar-section right">
+      <button class="logout-btn">Log Out</button>
+    </div>
+  </div>
+
+  <!-- button row section -->
+  <div id="history-bar-placeholder"></div>
+
+  <!-- dynamic view container -->
+  <div id="view-container">
+    <div class="content-wrapper">
+      <h2 class="welcome-text">
+        Welcome to the History Menu
+      </h2>
+      <p class="dashboard-text">
+        All historical data is stored here. Click Assets to view and download all asset history.
+        Click Metrics to view and download all or a specific metric's history.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function navigateTo(page) {
+      window.location.href = page + ".html";
+    }
+
+    // inserting historyBar
+    fetch('/sharedComponents/historyBar.html')
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById('history-bar-placeholder').innerHTML = html;
+      })
+      .catch(err => {
+        console.error("History bar failed to load:", err);
+      });
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+  </script>
+
+</body>
+
+</html>

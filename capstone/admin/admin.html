@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | User Management</title>
+
+    <!-- shared styling -->
+    <link rel="stylesheet" href="../sharedComponents/topBar.css" />
+    <link rel="stylesheet" href="../sharedComponents/formContainer.css" />
+
+    <!-- logout button functionality -->
+    <script src="../sharedComponents/logout.js"></script>
+
+    <style>
+        /* top title */
+        .top-title {
+            margin: 0;
+            all: unset;
+            font-size: 22px;
+            text-align: center;
+            color: inherit;
+        }
+
+        /* form header spacing */
+        .form-header p {
+            margin-bottom: 1.5rem;
+        }
+
+        /* admin action cards ------------ */
+        .admin-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .admin-card {
+            padding: 1.5rem;
+
+            border: 1px solid #b8bddf;
+            border-radius: 10px;
+            background-color: #fafaff;
+
+            text-align: left;
+            cursor: pointer;
+            transition:
+                background-color 0.2s ease border-color 0.2s ease;
+        }
+
+        .admin-card:hover {
+            background-color: #f2f3ff;
+            border-color: #abb1dd;
+        }
+
+        .admin-card h3 {
+            margin: 0 0 0.5rem;
+            color: #222e86;
+            font-size: 1.2rem;
+        }
+
+        .admin-card p {
+            margin: 0;
+            color: #5f6368;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 650px) {
+            .admin-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- top bar section -->
+    <div class="top-bar">
+        <div class="top-bar-section left">
+            <button class="back-btn" onclick="window.location.href='../index.html'">← Back to Main Menu</button>
+        </div>
+
+        <div class="top-bar-section center">
+            <!-- hiding reset since theres no landing menu -->
+            <button class="top-title">Admin Menu</button>
+        </div>
+
+        <div class="top-bar-section right">
+            <button class="logout-btn">Log Out</button>
+        </div>
+    </div>
+
+    <div id="view-container">
+        <div class="form-container">
+            <div class="form-header">
+                <h1>User Management</h1>
+                <p>
+                    Create users and manage their access permissions.
+                </p>
+
+                <div class="admin-options">
+                    <button class="admin-card" onclick="createUser()">
+                        <h3>Create User</h3>
+                        <p>
+                            Add a new user account and assign initial permissions.
+                        </p>
+                    </button>
+
+                    <button class="admin-card" onclick="changePermissions()">
+                        <h3>Manage Permissions</h3>
+                        <p>
+                            Review existing users and update their access.
+                        </p>
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // navigation for createUser page
+        function createUser() {
+            window.location.href = "createUser.html";
+        }
+
+        // navigation for changePermissions page
+        function changePermissions() {
+            window.location.href = "editUser.html";
+        }
+    </script>
+
+</body>
+
+</html>

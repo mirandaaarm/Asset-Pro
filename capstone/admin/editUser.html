@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Edit User</title>
+
+    <!-- shared styling -->
+    <link rel="stylesheet" href="../sharedComponents/topBar.css" />
+    <link rel="stylesheet" href="../sharedComponents/formContainer.css" />
+
+    <!-- logout button functionality -->
+    <script src="../sharedComponents/logout.js"></script>
+
+    <script src="../API_Functions/postRecords.js"></script>
+
+    <style>
+        /* for listing users */
+        .user {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            margin-right: 20px;
+        }
+
+        .edit-button {
+            background-color: #3e50d3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .edit-button:hover {
+            background-color: #222e86;
+        }
+
+        /* for editing permissions */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e1e2ec;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 25px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            border-radius: 25px;
+            transition: .4s;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3.5px;
+            background-color: white;
+            border-radius: 50%;
+            transition: .4s;
+        }
+
+        input:checked+.slider {
+            background-color: #3d50d3;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(24px);
+        }
+
+        /* when form is loaded -------- */
+        .user-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .user-details h3,
+        .permissions-container h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-section {
+            min-width: 0;
+        }
+
+        .form-section label {
+            display: block;
+            margin: 0 0 0.4rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-section input[type="text"],
+        .form-section input[type="email"],
+        .form-section input[type="password"] {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .form-section input:focus {
+            outline: none;
+            border-color: #3e50d3;
+        }
+
+        /* permissions section */
+        .permissions-container {
+            padding: 1.25rem;
+            background-color: #f7f8ff;
+            border: 1px solid #d6d8eb;
+            border-radius: 10px;
+        }
+
+        .permissions-description {
+            margin-top: -0.5rem;
+            margin-bottom: 1.25rem;
+            color: #5f6368;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* responsive for smaller screens*/
+        @media (max-width: 800px) {
+            .user-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .permissions-container {
+                padding-left: 0;
+                border-left: none;
+                border-top: 1px solid #e0e0e0;
+                padding-top: 1.5rem;
+            }
+
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .back-users-btn {
+            background: transparent;
+            border: none;
+            color: #222e86;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-users-btn:hover {
+            text-decoration: underline;
+        }
+
+        .edit-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .secondary-btn,
+        .save-user-btn,
+        .delete-user-btn {
+            padding: 0.75rem 1.25rem;
+            border-radius: 6px;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .secondary-btn {
+            background: white;
+            color: #444;
+            border: 1px solid #ccc;
+        }
+
+        .secondary-btn:hover {
+            background: #f4f4f4;
+        }
+
+        .save-user-btn {
+            background: #3e50d3;
+            color: white;
+            border: 1px solid #3e50d3;
+        }
+
+        .save-user-btn:hover {
+            background: #222e86;
+        }
+
+        .danger-zone {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #ddd;
+        }
+
+        .danger-zone h3 {
+            margin: 0 0 0.5rem;
+            color: #921e1e;
+        }
+
+        .danger-zone p {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .delete-user-btn {
+            background: white;
+            color: #921e1e;
+            border: 1px solid #921e1e;
+            white-space: nowrap;
+        }
+
+        .delete-user-btn:hover {
+            background: #fff1f0;
+        }
+
+        @media (max-width: 500px) {
+            .danger-zone {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- top bar section -->
+    <div class="top-bar">
+        <div class="top-bar-section left">
+            <button class="back-btn" onclick="window.location.href='../index.html'">← Back to Main Menu</button>
+        </div>
+
+        <div class="top-bar-section center">
+            <button class="top-title reset-btn" onclick="window.location.href='admin.html'">Admin Menu</button>
+        </div>
+
+        <div class="top-bar-section right">
+            <button class="logout-btn">Log Out</button>
+        </div>
+    </div>
+
+    <div id="view-container">
+        <div class="form-container">
+            <div class="form-header">
+                <h1 id="page-title">Edit User Settings</h1>
+                <p id="page-description">
+                    Choose a user to update their account information, manage permissions, or delete their profile.
+                </p>
+            </div>
+
+            <!-- list of registered users -->
+            <div id="user-list"></div>
+
+            <!-- edit view -->
+            <div id="editUser-view" hidden></div>
+
+        </div>
+    </div>
+
+
+    <script>
+        // function for page navigation
+        function navigateTo(page) {
+            window.location.href = page + ".html"; 
+        }
+
+        // Function to render the user list
+        async function renderUserList() {
+            const userList = document.getElementById('user-list');
+
+            // clear list before loading users
+            userList.innerHTML = "";
+
+            try {
+                // retrieving users from database
+                const users = await getUsers();
+
+                // creating for for each user
+                users.forEach((user) => {
+                    const userDiv = document.createElement('div');
+                    userDiv.classList.add('user');
+
+                    // displaying user info
+                    const userInfo = document.createElement("div");
+                    userInfo.classList.add('user-info');
+                    userInfo.innerHTML = `
+                    <strong> ${user.firstName} ${user.lastName} </strong>
+                    <span>${user.username}</span>
+                    `;
+
+                    // edit button
+                    const editButton = document.createElement('button');
+                    editButton.type = "button";
+                    editButton.classList.add('edit-button');
+                    editButton.textContent = 'Edit';
+
+                    // opening user's edit info on click
+                    editButton.addEventListener("click", function () {
+                        openEditUser(user._id);
+                    });
+
+                    userDiv.appendChild(userInfo);
+                    userDiv.appendChild(editButton);
+                    userList.appendChild(userDiv);
+
+                });
+            } catch (error) {
+                console.error("Unable to load usrs:", error);
+                userList.innerHTML = "<p>Unable to load users.</p>";
+            }
+
+        }
+
+        // opening selected user
+        async function openEditUser(userId) {
+            try {
+                const result = await getUserByID(userId); // retrieving selected user
+                const user = result.response; // get users information
+
+                document.getElementById("user-list").hidden = true; // hide user list
+                document.getElementById("page-title").textContent = `Edit User: ${user.firstName} ${user.lastName}`; // update page heading
+                document.getElementById("page-description").textContent = "Update this user's account information, permissions, or access to Asset Pro.";
+
+                renderEditUser(user); // generate edit form
+            } catch (error) {
+                console.error("Unable to load selected user:", error);
+                alert("Unable to load user information.");
+            }
+        }
+
+        // displaying edit user form
+        function renderEditUser(user) {
+            const editView = document.getElementById("editUser-view");
+            editView.hidden = false;
+            editView.innerHTML = `
+                <button type="button" class="back-users-btn" id="backUsersBtn"> ← Back to Users </button>
+
+                <form id="editUserForm">
+                    <div class="user-layout">
+                        <!-- account information -->
+                        <div class="user-details">
+                            <h3>User Information</h3>
+                            <div class="form-group">
+                                <div class="form-section">
+                                    <label for="editFirstName">First Name</label>
+                                    <input type="text" id="editFirstName" value="${user.firstName || ""}" required>
+
+                                    <label for="editLastName">Last Name</label>
+                                    <input type="text" id="editLastName" value="${user.lastName || ""}" required>
+
+                                    <label for="editUsername">Username</label>
+                                    <input type="text" id="editUsername" value="${user.username || ""}" required>
+
+                                    <label for="editEmail">Email</label>
+                                    <input type="email" id="editEmail" value="${user.email || ""}" required>
+                                </div>
+
+                                <div class="form-section">
+                                    <label for="editStreet">Street Address</label>
+                                    <input type="text" id="editStreet" value="${user.street || ""}" required>
+
+                                    <label for="editCity">City</label>
+                                    <input type="text" id="editCity" value="${user.city || ""}" required>
+
+                                    <label for="editState">State</label>
+                                    <input type="text" id="editState" value="${user.state || ""}" required>
+
+                                    <label for="editZip">Zip Code</label>
+                                    <input type="text" id="editZip" value="${user.zip || ""}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- permissions -->
+                        <div class="permissions-container">
+                            <h3>Permissions</h3>
+                            <p class="permissions-description">
+                                Choose what this user can access within Asset Pro.
+                            </p>
+                            <div id="permissionsContainer"></div>
+                        </div>
+                    </div>
+
+                    <div class="edit-actions">
+                        <button type="button" class="secondary-btn" id="cancelEditBtn">Cancel</button>
+                        <button type="submit" class="save-user-btn">Save Changes</button>
+                    </div>
+                </form>
+
+                <div class="danger-zone">
+                    <div>
+                        <h3>Delete User</h3>
+                        <p>
+                            Permanently remove this user's account
+                            from Asset Pro.
+                        </p>
+                    </div>
+                    <button type="button" class="delete-user-btn" id="deleteUserBtn">Delete User</button>
+                </div>
+            `;
+
+            createPermissionToggles(user.permissions || {});
+
+            // cancel editing
+            document.getElementById("cancelEditBtn").addEventListener("click", closeEditUser);
+
+            // return to edit user menu
+            document.getElementById("backUsersBtn").addEventListener("click", closeEditUser);
+
+            // save changes
+            document.getElementById("editUserForm").addEventListener("submit", function (event) {
+                event.preventDefault();
+                saveUserChanges(user._id);
+            });
+
+            // delete user
+            document.getElementById("deleteUserBtn").addEventListener("click", function () {
+                deleteSelectedUser(user);
+            });
+
+        }
+
+        // save selected user's updated info
+        async function saveUserChanges(userId) {
+            const updatedUser = {
+                firstName: document.getElementById("editFirstName").value.trim(),
+                lastName: document.getElementById("editLastName").value.trim(),
+                username: document.getElementById("editUsername").value.trim(),
+                email: document.getElementById("editEmail").value.trim(),
+                street: document.getElementById("editStreet").value.trim(),
+                city: document.getElementById("editCity").value.trim(),
+                state: document.getElementById("editState").value.trim(),
+                zip: document.getElementById("editZip").value.trim(),
+                permissions: {}
+            };
+
+            // collect permission settings using their original keys
+            document.querySelectorAll("#permissionsContainer input[data-permission]").forEach(input => {
+                updatedUser.permissions[input.dataset.permission] = input.checked;
+            });
+
+            try {
+                await updateUser(userId, updatedUser);
+                alert("User updated successfuly!");
+                closeEditUser();
+                await renderUserList();
+            } catch (error) {
+                console.error("Error saving user:", error);
+                alert("Unable to save user changes.");
+            }
+        }
+
+        // delete selected user after confirmation
+        async function deleteSelectedUser(user) {
+            const confirmed = confirm(`Are you sure you want to permanently delete ${user.firstName} ${user.lastName}?`);
+
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+                await deleteUser(user._id); // delete user
+                closeEditUser(); // return to user list
+                await renderUserList(); // render list
+                alert("User deleted successfully!");
+            } catch (error) {
+                console.error("Error deleting user:", error);
+                alert("Unable to delete user.");
+            }
+        }
+
+        function createPermissionToggles(permissions) {
+            const container = document.getElementById("permissionsContainer");
+            container.innerHTML = ""; // Clear previous content
+
+            // creating readable names for permission keys
+            const permissionLabels = {
+                canEditUserInfo: "Edit User Info",
+                canCreateAssets: "Create Assets",
+                canCreateMetric: "Create Metrics",
+                canFillAsset: "Fill Assets",
+                canFillMetric: "Fill Metrics",
+                canViewRecords: "View Records"
+            };
+
+            Object.entries(permissions).forEach(([key, value]) => {
+                // Create toggle container
+                const toggleDiv = document.createElement("div");
+                toggleDiv.classList.add("toggle-container");
+
+                // Label
+                const label = document.createElement("label");
+                label.textContent = permissionLabels[key] || key;
+
+                // Toggle Switch
+                const toggleSwitch = document.createElement("label");
+                toggleSwitch.classList.add("switch");
+
+                // Checkbox
+                const input = document.createElement("input");
+                input.type = "checkbox";
+                input.checked = value; // Set based on permission value
+
+                // saving original permission key
+                input.dataset.permission = key;
+
+                // Toggle UI
+                const slider = document.createElement("span");
+                slider.classList.add("slider");
+
+                // Append elements
+                toggleSwitch.appendChild(input);
+                toggleSwitch.appendChild(slider);
+                toggleDiv.appendChild(label);
+                toggleDiv.appendChild(toggleSwitch);
+                container.appendChild(toggleDiv);
+            });
+        }
+
+        function closeEditUser() {
+            // hide edit form
+            document.getElementById("editUser-view").hidden = true;
+
+            // show user list again
+            document.getElementById("user-list").hidden = false;
+
+            // restore page heading
+            document.getElementById("page-title").textContent = "Manage Users";
+            document.getElementById("page-description").textContent = "Choose a user to update their account information, manage permissions, or delete their profile.";
+        }
+
+        // page initialization
+        document.addEventListener("DOMContentLoaded", function () {
+            renderUserList();
+        });
+
+        // editPermissions
+        async function fetchData(uid) {
+            const userData = await getUserByID(uid);
+            return userData.response;  // Make sure you return actual JSON data
+        }
+
+
+        //then change all of the slider settings based on what the json data says it should be
+        async function sendPermissionsToServer(id, permissions) {
+            console.log(await updateUserPermissions(id, permissions));
+        }
+
+        function submitPermissions() {
+            const permissions = {}; // Initialize an empty dictionary
+            document.querySelectorAll('.toggle-container').forEach(toggle => {
+                const label = toggle.querySelector('label').textContent; // Get the label name
+                const isChecked = toggle.querySelector('input').checked; // Check if it's on or off
+                permissions[label] = isChecked; // Store in dictionary
+            });
+
+            console.log(permissions); // Display the dictionary 
+
+            // You can send `permissions` to your server with a POST request if needed
+            const urlParams = new URLSearchParams(window.location.search);
+            const userId = urlParams.get('param');
+            sendPermissionsToServer(userId, permissions);
+        }
+
+    </script>
+</body>
+
+</html>

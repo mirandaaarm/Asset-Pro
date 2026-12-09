@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!-- view history doesnt work -->
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>History | Metric Records</title>
+
+    <!-- shared API functions to read/write data -->
+    <script src="../API_Functions/postRecords.js"></script>
+
+    <!-- shared styling -->
+    <link rel="stylesheet" href="../sharedComponents/topBar.css" />
+    <link rel="stylesheet" href="../sharedComponents/formContainer.css" />
+
+    <!-- logout button functionality -->
+    <script src="../sharedComponents/logout.js"></script>
+
+    <script src="../API_Functions/metrics.js"></script>
+
+    <style>
+        /* ------- template selectors ------------ */
+        .history-controls label {
+            display: block;
+            margin-bottom: 0.5rem;
+
+            color: #333;
+            font-weight: 600;
+        }
+
+        #assetSelector,
+        #metricSelector,
+        #recordSelector {
+            width: 50%;
+            padding: 0.8rem 0.9rem;
+            margin-bottom: 1.75rem;
+            box-sizing: border-box;
+
+            color: #333;
+            background-color: white;
+
+            border: 1px solid #ccc;
+            border-radius: 6px;
+
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        #assetSelector:focus,
+        #metricSelector:focus,
+        #recordSelector:focus {
+            outline: none;
+            border-color: #3e50d3;
+            box-shadow: 0 0 0 3px rgba(62, 80, 211, 0.14);
+        }
+
+        /* history action buttons -------------*/
+        .history-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+
+            margin-top: 1.25rem;
+        }
+
+        #viewRecordsBtn,
+        #downloadBtn {
+            padding: 0.75rem 1rem;
+
+            border-radius: 6px;
+            cursor: pointer;
+
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+
+        /* primary action */
+        #viewRecordsBtn {
+            background-color: #3e50d3;
+            color: white;
+            border: 1px solid #3e50d3;
+        }
+
+        #viewRecordsBtn:hover {
+            background-color: #222e86;
+            border-color: #222e86;
+        }
+
+        /* secondary action */
+        #downloadBtn {
+            background-color: white;
+            color: #222e86;
+            border: 1px solid #222e86;
+        }
+
+        #downloadBtn:hover {
+            background-color: #f3f4ff;
+        }
+
+        /* record display ---------------- */
+        #recordsContainer:not(:empty) {
+            margin-top: 1rem;
+            padding-top: 1rem;
+
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .record-card {
+            padding: 1.25rem 0;
+
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .record-card:last-child {
+            border-bottom: none;
+        }
+
+        .record-card h3 {
+            margin: 0 0 1rem;
+
+            color: #222e86;
+            font-size: 1.15rem;
+        }
+
+        .record-row {
+            display: grid;
+            grid-template-columns: minmax(130px, 0.35fr) 1fr;
+
+            gap: 1rem;
+            padding: 0.4rem 0;
+        }
+
+        .record-label {
+            color: #5f6368;
+            font-weight: 600;
+        }
+
+        .record-value {
+            color: #333;
+        }
+
+        .empty-message {
+            color: #5f6368;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- top bar section -->
+    <div class="top-bar">
+        <div class="top-bar-section left">
+            <button class="back-btn" onclick="window.location.href='../index.html'">← Back to Main Menu</button>
+        </div>
+
+        <div class="top-bar-section center">
+            <button class="top-title reset-btn" onclick="window.location.href='history.html'">History Menu</button>
+        </div>
+
+        <div class="top-bar-section right">
+            <button class="logout-btn">Log Out</button>
+        </div>
+    </div>
+
+    <!-- button row section -->
+    <div id="history-bar-placeholder"></div>
+
+    <!-- dynamic view container -->
+    <div id="view-container">
+        <div class="form-container">
+            <div class="form-header">
+                <h1>View Metric Records</h1>
+
+                <p> Review repeating information recorded for a specific asset record, or export the selected history as
+                    a CSV file.</p>
+            </div>
+
+            <div class="history-controls">
+                <!-- selector dropdowns -->
+                <label for="assetSelector">Select an Asset:</label>
+                <select id="assetSelector">
+                    <option value="">-- Select --</option>
+                </select>
+
+                <label for="recordSelector">Select a Record:</label>
+                <select id="recordSelector" disabled>
+                    <option value="">-- Select --</option>
+                </select>
+
+                <label for="metricSelector">Select a Metric:</label>
+                <select id="metricSelector" disabled>
+                    <option value="">-- Select --</option>
+                </select>
+            </div>
+
+            <div id="actionButtons" class="history-actions" hidden>
+                <button id="viewRecordsBtn" type="button"> View History </button>
+
+                <button id="downloadBtn" type="button"> Download CSV</button>
+            </div>
+
+            <!-- container for records -->
+            <div id="recordsContainer"></div>
+
+            <script>
+                // function for page navigation
+                function navigateTo(page) {
+                    window.location.href = page + ".html";
+                }
+
+                // inserting historyBar
+                fetch('/sharedComponents/historyBar.html')
+                    .then(res => res.text())
+                    .then(html => {
+                        document.getElementById('history-bar-placeholder').innerHTML = html;
+                    })
+                    .catch(err => {
+                        console.error("History bar failed to load:", err);
+                    });
+
+                // loading page data --------
+                let templates = [];
+                let metrics = [];
+
+                async function loadTemplates() {
+                    templates = await getTemplates();
+                    const assetSelector = document.getElementById("assetSelector");
+
+                    // assetSelector.innerHTML = '<option value="">-- Select --</option>';
+                    templates.forEach((template) => {
+                        const option = document.createElement("option");
+
+                        option.value = template._id;
+                        option.textContent = template.title;
+
+                        assetSelector.appendChild(option);
+                    });
+                }
+
+                // functionality for view history
+                async function handleViewHistory() {
+                    const recordSelector = document.getElementById("recordSelector");
+                    const metricSelector = document.getElementById("metricSelector");
+                    const metricRecordsContainer = document.getElementById("recordsContainer");
+                    const recordId = recordSelector.value;
+                    const metricId = metricSelector.value;
+
+                    if (!recordId || !metricId) {
+                        return;
+                    }
+
+                    try {
+                        // fetch all saved metric records for specific asset and template
+                        const metricRecords = await getMetricRecordsBySpeficRecord(recordId, metricId);
+
+                        recordsContainer.innerHTML = "";
+
+                        if (!metricRecords.length) {
+                            recordsContainer.innerHTML = `
+                                <p class="empty-message">
+                                    No metric history has been recorded yet.
+                                </p>
+                            `;
+
+                            return;
+                        }
+
+                        metricRecords.forEach((record) => {
+                            const card = document.createElement("div");
+                            card.className = "record-card";
+
+                            // use timestamp as the heading for each entry
+                            const heading = document.createElement("h3");
+                            heading.textContent = record.timestamp || "Metric Entry";
+                            card.appendChild(heading);
+
+                            if (record.fieldValues && typeof record.fieldValues === "object") {
+                                Object.entries(record.fieldValues)
+                                    .forEach(([key, value]) => {
+                                        const row = document.createElement("div");
+                                        row.className = "record-row";
+                                        row.innerHTML = `
+                                            <span class ="record-label"> 
+                                                ${key}
+                                            </span>
+
+                                            <span class ="record-value"> 
+                                                ${value}
+                                            </span>
+                                        `;
+
+                                        card.appendChild(row);
+                                    });
+                            }
+
+                            recordsContainer.appendChild(card);
+                        });
+                    } catch (error) {
+                        console.error("Unable to load metric history:", error);
+                        alert("Unable to load metric history.");
+                    }
+                }
+
+                // functionality for download csv
+                async function handleDownloadMetricHistory() {
+                    
+                    const recordSelector = document.getElementById("recordSelector");
+                    const metricSelector = document.getElementById("metricSelector");
+                    const recordId = recordSelector.value;
+                    const metricId = metricSelector.value;
+
+                    if (!recordId || !metricId) {
+                        return;
+                    }
+
+                    try {
+                        const metricRecords = await getMetricRecordsBySpeficRecord(recordId, metricId);
+
+                    
+                        if (!metricRecords.length) {
+                            alert("No metric history exists for this record.");
+                            return;
+                        }
+
+                        // collect unique column names
+                        const headersSet = new Set();
+                        metricRecords.forEach((record) => {
+                            Object.keys(record)
+                                .filter((key) => key !== "fieldValues")
+                                .forEach((key) => headersSet.add(key));
+
+                            if (record.fieldValues && typeof record.fieldValues === "object") {
+                                Object.keys(record.fieldValues)
+                                    .forEach((key) => headersSet.add(key));
+                            }
+                        });
+
+                        const headers = Array.from(headersSet);
+                        const csvRows = [headers.join(",")];
+
+                        // build one row for each entry
+                        metricRecords.forEach((record) => {
+                            const row = headers.map((header) => {
+                                let value = "";
+
+                                if (Object.prototype.hasOwnProperty.call(record, header)) {
+                                    value = record[header];
+                                } else if (record.fieldValues && Object.prototype.hasOwnProperty.call(record.fieldValues, header)) {
+                                    value = record.fieldValues[header];
+                                }
+
+                                if (value == null) {
+                                    value = "";
+                                }
+
+                                value = String(value).replace(/"/g, '""');
+
+                                if (/[,"\n]/.test(value)) {
+                                    value = `"${value}"`;
+                                }
+
+                                return value;
+                            });
+
+                            csvRows.push(row.join(","));
+                        });
+
+                        const csvString = csvRows.join("\n");
+
+                        // create downloadable csv file
+                        const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement("a");
+
+                        link.href = url;
+                        link.download = `metric-history-${recordId}.csv`;
+                        link.click();
+
+                        document.body.appendChild(link);
+                        URL.revokeObjectURL(url);
+                    } catch (error) {
+                        console.error("Unable to download metric history:", error);
+                        alert("Unable to download metric history.");
+                    }
+                }
+
+                // initializing page ---------
+                document.addEventListener("DOMContentLoaded", async function () {
+                    const assetSelector = document.getElementById("assetSelector");
+                    const recordSelector = document.getElementById("recordSelector");
+                    const metricSelector = document.getElementById("metricSelector");
+                    const actionButtons = document.getElementById("actionButtons");
+                    const metricRecordsContainer = document.getElementById("recordsContainer");
+                    const viewHistoryButton = document.getElementById("viewRecordsBtn");
+                    const downloadButton = document.getElementById("downloadBtn");
+
+                    try {
+                        await loadTemplates();
+
+                        // when an asset changes, get records using display field
+                        assetSelector.addEventListener("change", async function () {
+                            const assetId = assetSelector.value;
+
+                            recordSelector.innerHTML = '<option value= "">-- Select Record --</option>';
+                            recordSelector.disabled = true;
+
+                            metricSelector.innerHTML = '<option value="">-- Select Metric --</option>';
+                            metricSelector.disabled = true;
+
+                            actionButtons.hidden = true;
+                            metricRecordsContainer.innerHTML = "";
+
+                            if (!assetId) {
+                                return;
+                            }
+
+                            const selectedTemplate = templates.find(template => template._id === assetId);
+                            const records = await getRecordsbyTitle(selectedTemplate.title);
+                            const displayField = selectedTemplate.displayField;
+
+                            // filling records by display field
+                            records.forEach((record) => {
+                                const option = document.createElement("option");
+                                option.value = record._id;
+                                option.textContent = record[displayField] || "Unnamed Record";
+
+                                recordSelector.appendChild(option);
+                            });
+
+                            recordSelector.disabled = false;
+                        });
+
+                        // when record changes, load metric templates
+                        recordSelector.addEventListener("change", async function () {
+                            const assetId = assetSelector.value;
+                            const recordId = recordSelector.value;
+
+                            metricSelector.innerHTML = '<option value="">-- Select Metric --</option>';
+                            metricSelector.disabled = true;
+
+                            actionButtons.hidden = true;
+                            metricRecordsContainer.innerHTML = "";
+
+                            if (!recordId) {
+                                return;
+                            }
+
+                            metrics = await getMetricTemplatesByID(assetId);
+                            metrics.forEach((metric) => {
+                                const option = document.createElement("option");
+                                option.value = metric._id;
+                                option.textContent = metric.MetricTitle;
+
+                                metricSelector.appendChild(option);
+                            });
+
+                            metricSelector.disabled = false;
+                        });
+
+                        // revealing buttons when metric is selected
+                        metricSelector.addEventListener("change", function () {
+                            actionButtons.hidden = metricSelector.value === "";
+                            metricRecordsContainer.innerHTML = "";
+                        });
+                    } catch (error) {
+                        console.error("Unable to initialize Metric History:", error);
+                        alert("Unable to load metric history.");
+                    }
+
+                    viewHistoryButton.addEventListener("click", handleViewHistory);
+
+                    downloadButton.addEventListener("click", handleDownloadMetricHistory);
+
+                });
+
+            </script>
+
+</body>
+
+</html>

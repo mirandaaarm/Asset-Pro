@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Menu | Register Asset</title>
+
+  <!-- shared API functions to read/write data -->
+  <script src="../API_Functions/postRecords.js"></script>
+
+  <!-- shared styling -->
+  <link rel="stylesheet" href="../sharedComponents/topBar.css" />
+  <link rel="stylesheet" href="../sharedComponents/formContainer.css" />
+
+  <!-- logout button functionality -->
+  <script src="../sharedComponents/logout.js"></script>
+
+  <style>
+    /* ------------ input title and input line ---------*/
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+
+      color: #333;
+      font-weight: 600;
+    }
+
+    /* "Asset Name" title and input */
+    #template-title {
+      width: 90%;
+      padding: 0.85rem 1rem;
+      box-sizing: border-box;
+
+      font-size: 1rem;
+      font-family: inherit;
+
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    #template-title:focus {
+      border-color: #3e50d3;
+      box-shadow: 0 0 0 3px rgba(62, 80, 211, 0.14);
+    }
+
+    /* -------- dynamic fields ------------ */
+    .new-field {
+      width: 100%;
+      margin: 0 0 0.75rem;
+
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .new-field .form-field {
+      flex: 1;
+      width: auto;
+      margin: 0;
+      padding: 0.75rem 0.85rem;
+
+      font-size: 1rem;
+      font-family: inherit;
+
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .new-field .form-field:focus {
+      outline: none;
+      border-color: #3e50d3;
+      box-shadow: 0 0 0 3px rgba(62, 80, 211, 0.12);
+    }
+
+    /* ---------- delete buttons ------------ */
+    .delete-button {
+      width: 38px;
+      height: 38px;
+
+      background-color: rgba(231, 140, 140, 0.178);
+      color: #b42318;
+      border: 1px solid #b42318;
+      border-radius: 6px;
+
+      cursor: pointer;
+    }
+
+    .delete-button:hover {
+      background-color: #fff1f0;
+    }
+
+    /* -------- action buttons ------------- */
+    #newField-btn,
+    #clearFields-btn,
+    #saveTemplate-btn,
+    .success-buttons button {
+      padding: 0.75rem 1rem;
+
+      border-radius: 6px;
+      cursor: pointer;
+
+      font-size: 0.95rem;
+      font-family: inherit;
+
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    /* grouping add new field and clear all fields buttons */
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* primary buttons */
+    #newField-btn,
+    #saveTemplate-btn {
+      background-color: #3e50d3;
+      color: white;
+      border: 1px solid #3e50d3;
+    }
+
+    #newField-btn:hover,
+    #saveTemplate-btn:hover {
+      background-color: #222e86;
+      border-color: #222e86;
+    }
+
+    #saveTemplate-btn {
+      margin-top: 1rem;
+    }
+
+    /* secondary buttons */
+    #clearFields-btn {
+      background-color: white;
+      color: #222e86;
+      border: 1px solid #222e86;
+    }
+
+    #clearFields-btn:hover {
+      background-color: #f3f4ff;
+    }
+
+    /* ---------- record identifier radio ---------- */
+    .identifier-radio {
+      width: 18px;
+      height: 18px;
+
+      flex: 0 0 auto;
+      margin: 0;
+
+      cursor: pointer;
+      accent-color: #3e50d3;
+    }
+
+    /* ------------ success message ------------ */
+    #success-message {
+      margin-top: 1.75rem;
+    }
+
+    .success-card {
+      padding: 1.25rem 1.5rem;
+
+      background-color: #eef8ef;
+      border: 1px solid #cce8d2;
+      border-left: 4px solid #28a745;
+      border-radius: 8px;
+    }
+
+    .success-card h3 {
+      margin: 0 0 0.75rem;
+      color: #1d7a33;
+    }
+
+    .success-card p {
+      margin: 0.5rem 0;
+      line-height: 1.5;
+    }
+
+    .success-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .success-buttons button {
+      background-color: white;
+      color: #222e86;
+      border: 1px solid #222e86;
+    }
+
+    .success-buttons button:hover {
+      background-color: #f3f4ff;
+    }
+
+  </style>
+</head>
+
+<body>
+  <!-- top bar section -->
+  <div class="top-bar">
+    <div class="top-bar-section left">
+      <button class="back-btn" onclick="window.location.href='../index.html'">← Back to Main Menu</button>
+    </div>
+
+    <div class="top-bar-section center">
+      <button class="top-title reset-btn" onclick="window.location.href='assets.html'">Asset Menu</button>
+    </div>
+
+    <div class="top-bar-section right">
+      <button class="logout-btn">Log Out</button>
+    </div>
+  </div>
+
+  <!-- loading asset-bar section -->
+  <div id="asset-bar-placeholder"></div>
+
+  <!-- view section -->
+  <div id="view-container">
+    <div class="form-container">
+      <div class="form-header">
+        <h1>Register an Asset Template</h1>
+
+        <p> Create the one-time fields you want to store for this type of asset. Select one field to use as the record's
+          identifier.
+        </p>
+      </div>
+
+      <!-- input title and field -->
+      <div class="form-group">
+        <label for="template-title">Asset name</label>
+
+        <input type="text" id="template-title" placeholder="For example: Employee, Vehicle, or Device">
+      </div>
+
+      <!-- button wrapper -->
+      <div class="form-actions">
+        <button id="newField-btn" type="button"> Add New Field </button>
+
+        <button id="clearFields-btn" type="button" class="secondary-btn"> Clear All Fields </button>
+      </div>
+
+      <!-- container for dynamic fields -->
+      <div id="field-container"></div>
+
+      <!-- sending completed template to back end -->
+      <button id="saveTemplate-btn" type="button"> Save Asset </button>
+
+      <!-- inserting success message -->
+      <div id="success-message"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // function for page navigation
+    function navigateTo(page) {
+      window.location.href = page + ".html"; 
+    }
+
+    // inserting assetBar into placeholder
+    fetch('/sharedComponents/assetBar.html')
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById('asset-bar-placeholder').innerHTML = html;
+      })
+      .catch(err => {
+        console.error("Asset bar failed to load:", err);
+      });
+
+    // function for success message
+    function showSuccessMessage(assetName) {
+      const message = document.getElementById("success-message");
+
+      message.innerHTML = `
+        <div class="success-card">
+
+            <h3>Asset created successfully!</h3>
+
+            <p>
+                <strong>${assetName}</strong> has been added as a new asset.
+            </p>
+
+            <p>
+                Visit <strong>Edit</strong> if you'd like to make changes, or
+                <strong>Fill</strong> to begin entering information.
+            </p>
+
+            <div class="success-buttons">
+
+                <button onclick="window.location.href='editAsset.html'">
+                    Edit Asset
+                </button>
+
+                <button onclick="window.location.href='fillAsset.html'">
+                    Fill Asset
+                </button>
+
+            </div>
+
+        </div>
+    `;
+    }
+
+    // page initialization ----
+
+    // waits until html has loaded before finding elements and attaching click-event listeners
+    document.addEventListener("DOMContentLoaded", function () {
+      // DOM Elements
+      const titleInput = document.getElementById("template-title");
+      const addNewFieldButton = document.getElementById("newField-btn");
+      const fieldsContainer = document.getElementById("field-container");
+      const clearFieldsButton = document.getElementById("clearFields-btn");
+      const saveTemplateButton = document.getElementById("saveTemplate-btn");
+
+      // Function to add new input field dynamically
+      addNewFieldButton.addEventListener("click", function () {
+        const fieldCount = fieldsContainer.querySelectorAll(".form-field").length;
+
+        // Limit field count to 100
+        if (fieldCount >= 100) {
+          alert("You may only enter up to 100 fields at one time.");
+          return;
+        }
+
+        // creating the row that holds input and delete button
+        const fieldWrapper = document.createElement("div");
+        fieldWrapper.classList.add("new-field");
+
+        // creating field-name input
+        const newField = document.createElement("input");
+        newField.type = "text";
+        newField.placeholder = `Enter Field Name`;
+        newField.classList.add("form-field");
+
+        // adding radio button for record identifier
+        const identifierRadio = document.createElement("input");
+        identifierRadio.type = "radio";
+        identifierRadio.name = "recordIdentifier";
+        identifierRadio.value = "";
+        identifierRadio.title = "Use this field to identify records";
+
+        // keep radio value synced with the field name
+        newField.addEventListener("input", function () {
+          identifierRadio.value = newField.value.trim();
+        });
+
+        // creating button that removes a single row
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.classList.add("delete-button");
+        deleteButton.textContent = "✕";
+        deleteButton.setAttribute("aria-label", "Delete field");
+
+        deleteButton.addEventListener("click", function () {
+          fieldWrapper.remove();
+        });
+
+        // add the new controls to the page
+        fieldWrapper.appendChild(identifierRadio);
+        fieldWrapper.appendChild(newField);
+        fieldWrapper.appendChild(deleteButton);
+
+        fieldsContainer.appendChild(fieldWrapper);
+      });
+
+      // Function to clear all fields
+      clearFieldsButton.addEventListener("click", function () {
+        fieldsContainer.innerHTML = "";
+      });
+
+      // Function to save template data
+      saveTemplateButton.addEventListener("click", async function () {
+        // read and clean asset-template title
+        const title = titleInput.value.trim();
+
+        // convert field in puts into normal javascript array -------
+
+        // find every element with class="form-field"
+        const fieldValues = Array.from(fieldsContainer.querySelectorAll(".form-field"))
+          .map(field => field.value.trim())
+          .filter(value => value !== ""); // Remove empty fields
+
+        // Fetch templates from server
+        const existingTemplates = await getTemplates();
+
+        // Check for duplicate titles (case-insensitive)
+        const isDuplicate = existingTemplates.some(t => t.title.toLowerCase() === title.toLowerCase());
+
+        if (isDuplicate) {
+          alert("An asset with this name already exists. Please choose a different name.");
+
+          // Clear fields
+          titleInput.value = "";
+          return;
+        }
+
+        // empty title check
+        if (!title) {
+          alert("You must enter a valid asset name.");
+          return;
+        }
+
+        // empty fields check
+        if (fieldValues.length === 0) {
+          alert("You must add at least one non-empty field.");
+          return;
+        }
+
+        // checking for selected record identifier
+        const selectedIdentifier = document.querySelector('input[name="recordIdentifier"]:checked');
+        if (!selectedIdentifier) {
+          alert("Please select one field to use as the record identifier.");
+          return;
+        }
+
+        // building object for database
+        const templateObject = {
+          title,
+          timestamp: new Date().toLocaleString(),
+          userId: 0, 
+          fieldValues,
+          displayField: selectedIdentifier.value
+        };
+
+        // Send data to API
+        postTemplate(templateObject);
+
+        // Clear input fields
+        titleInput.value = "";
+        fieldsContainer.innerHTML = "";
+
+        // display success message
+        showSuccessMessage(title);
+      });
+    });
+  </script>
+</body>
+
+</html>

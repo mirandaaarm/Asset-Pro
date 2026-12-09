@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History | Asset Records</title>
+
+  <!-- shared API functions to read/write data -->
+  <script src="../API_Functions/postRecords.js"></script>
+
+  <!-- shared styling -->
+  <link rel="stylesheet" href="../sharedComponents/topBar.css" />
+  <link rel="stylesheet" href="../sharedComponents/formContainer.css" />
+
+  <!-- logout button functionality -->
+  <script src="../sharedComponents/logout.js"></script>
+
+  <style>
+    /* asset selector ------------ */
+    .history-controls label {
+      display: block;
+      margin-bottom: 0.5rem;
+
+      color: #333;
+      font-weight: 600;
+    }
+
+    #templateSelector {
+      width: 50%;
+      padding: 0.8rem 0.9rem;
+      box-sizing: border-box;
+
+      color: #333;
+      background-color: white;
+
+      border: 1px solid #ccc;
+      border-radius: 6px;
+
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    #templateSelector:focus {
+      outline: none;
+      border-color: #3e50d3;
+      box-shadow:
+        0 0 0 3px rgba(62, 80, 211, 0.14);
+    }
+
+    /* history action buttons -------------*/
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+
+      margin-top: 1.25rem;
+    }
+
+    #viewRecordsBtn,
+    #downloadBtn {
+      padding: 0.75rem 1rem;
+
+      border-radius: 6px;
+      cursor: pointer;
+
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    /* primary action */
+    #viewRecordsBtn {
+      background-color: #3e50d3;
+      color: white;
+      border: 1px solid #3e50d3;
+    }
+
+    #viewRecordsBtn:hover {
+      background-color: #222e86;
+      border-color: #222e86;
+    }
+
+    /* secondary action */
+    #downloadBtn {
+      background-color: white;
+      color: #222e86;
+      border: 1px solid #222e86;
+    }
+
+    #downloadBtn:hover {
+      background-color: #f3f4ff;
+    }
+
+    /* record display ---------------- */
+    #recordsContainer:not(:empty) {
+      margin-top: 1rem;
+      padding-top: 1rem;
+
+      border-top: 1px solid #e5e5e5;
+    }
+
+    .record-card {
+      padding: 1.25rem 0;
+
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .record-card:last-child {
+      border-bottom: none;
+    }
+
+    .record-card h3 {
+      margin: 0 0 1rem;
+
+      color: #222e86;
+      font-size: 1.15rem;
+    }
+
+    .record-row {
+      display: grid;
+      grid-template-columns: minmax(130px, 0.35fr) 1fr;
+
+      gap: 1rem;
+      padding: 0.4rem 0;
+    }
+
+    .record-label {
+      color: #5f6368;
+      font-weight: 600;
+    }
+
+    .record-value {
+      color: #333;
+    }
+
+    .empty-message {
+      color: #5f6368;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- top bar section -->
+  <div class="top-bar">
+    <div class="top-bar-section left">
+      <button class="back-btn" onclick="window.location.href='../index.html'">← Back to Main Menu</button>
+    </div>
+
+    <div class="top-bar-section center">
+      <button class="top-title reset-btn" onclick="window.location.href='history.html'">History Menu</button>
+    </div>
+
+    <div class="top-bar-section right">
+      <button class="logout-btn">Log Out</button>
+    </div>
+  </div>
+
+  <!-- button row section -->
+  <div id="history-bar-placeholder"></div>
+
+  <!-- dynamic view container -->
+  <div id="view-container">
+    <div class="form-container">
+      <div class="form-header">
+        <h1>View Asset Records</h1>
+
+        <p> Review filled asset information or export records for a selected asset type.</p>
+      </div>
+
+      <div class="history-controls">
+        <!-- asset selector dropdown -->
+        <label for="templateSelector">Select an Asset:</label>
+        <select id="templateSelector">
+          <option value="">-- Select --</option>
+        </select>
+
+        <div id="actionButtons" class="history-actions" hidden>
+          <button id="viewRecordsBtn" type="button"> View Records </button>
+
+          <button id="downloadBtn" type="button"> Download CSV</button>
+        </div>
+      </div>
+
+      <!-- container for asset records -->
+      <div id="recordsContainer"></div>
+
+    </div>
+  </div>
+
+  <script>
+    // function for page navigation
+    function navigateTo(page) {
+      window.location.href = page + ".html";
+    }
+
+    // inserting historyBar
+    fetch('/sharedComponents/historyBar.html')
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById('history-bar-placeholder').innerHTML = html;
+      })
+      .catch(err => {
+        console.error("History bar failed to load:", err);
+      });
+
+    // loading page data --------
+    let templates = [];
+
+    async function loadTemplates() {
+      templates = await getTemplates();
+      const templateSelector = document.getElementById("templateSelector");
+
+      templateSelector.innerHTML = '<option value="">-- Select --</option>';
+      templates.forEach((template) => {
+        const option = document.createElement("option");
+
+        option.value = template._id;
+        option.textContent = template.title;
+
+        templateSelector.appendChild(option);
+      })
+    }
+
+    // helper for selected template
+    function getSelectedTemplate() {
+      const templateId = document.getElementById("templateSelector").value;
+      return templates.find((template) => template._id === templateId);
+    }
+
+    // fetching records for a selected asset
+    async function getSelectedAssetRecords() {
+      const selectedTemplate = getSelectedTemplate();
+
+      if (!selectedTemplate) {
+        return [];
+      }
+
+      return await getRecordsbyTitle(selectedTemplate.title);
+    }
+
+    // showing record preview
+    function renderRecords(records, template) {
+      const recordsContainer = document.getElementById("recordsContainer");
+      recordsContainer.innerHTML = "";
+
+      if (records.length === 0) {
+        recordsContainer.innerHTML = `
+              <p class="empty-message">
+                No records have been added for this asset yet.
+              </p>
+            `;
+
+        return;
+      }
+
+      records.forEach((record) => {
+        const recordCard = document.createElement("div");
+        recordCard.className = "record-card";
+
+        // using the chosen record identifier
+        const displayField = template.displayField;
+        const recordTitle = record[displayField] || "Unnamed Record";
+
+        const heading = document.createElement("h3");
+        heading.textContent = recordTitle;
+        recordCard.appendChild(heading);
+
+        // displaying useful fields
+        Object.entries(record).forEach(([key, value]) => {
+          if (key === "_id" || key === "template" || key === "userId") {
+            return;
+          }
+
+          const row = document.createElement("div");
+          row.className = "record-row";
+          row.innerHTML = `
+                <span class="record-label">${key}</span>
+                <span class="record-value">${value}</span>
+              `;
+          recordCard.appendChild(row);
+        });
+
+        recordsContainer.appendChild(recordCard);
+      })
+    }
+
+    // view records button
+    async function handleViewRecords() {
+      const selectedTemplate = getSelectedTemplate();
+      if (!selectedTemplate) {
+        return;
+      }
+
+      try {
+        const records = await getSelectedAssetRecords();
+        renderRecords(records, selectedTemplate);
+      } catch (error) {
+        console.error("Unable to load records:", error);
+        alert("Unable to load asset records.");
+      }
+    }
+
+    async function handleDownloadRecords() {
+      const selectedTemplate = getSelectedTemplate();
+
+      if (!selectedTemplate) {
+        return;
+      }
+
+      try {
+        const records = await getSelectedAssetRecords();
+        if (records.length === 0) {
+          alert(`No records found for "${selectedTemplate.title}".`);
+          return;
+        }
+
+        // collect all unique record key
+        const headers = Array.from(
+          records.reduce((set, record) => {
+            Object.keys(record).forEach((key) => set.add(key));
+            return set;
+          }, new Set())
+        );
+
+        // create CSV rows
+        const rows = [headers.join(",")];
+        records.forEach((record) => {
+          const row = headers.map((header) => {
+            let value = record[header] != null ? String(record[header]) : "";
+            value = value.replace(/"/g, '"');
+
+            if (/[, "\n]/.test(value)) {
+              value = `"${value}"`;
+            }
+
+            return value;
+          });
+
+          rows.push(row.join(","));
+        });
+
+        const csvString = rows.join("\n");
+
+        // creating downloadable CSV
+        const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `${selectedTemplate.title}.csv`;
+
+        document.body.appendChild(link);
+        link.click();
+
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error("Unable to download records:", error);
+        alert("Unable to download asset records.");
+      }
+    }
+
+    // page initialization ------------------
+    document.addEventListener("DOMContentLoaded", async function () {
+      const templateSelector = document.getElementById("templateSelector");
+      const actionButtons = document.getElementById("actionButtons");
+      const viewRecordsButton = document.getElementById("viewRecordsBtn");
+      const downloadButton = document.getElementById("downloadBtn");
+
+      try {
+        await loadTemplates();
+        templateSelector.addEventListener("change", function () {
+          const hasSelection = templateSelector.value !== "";
+
+          actionButtons.hidden = !hasSelection;
+
+          // clear records when asset changes
+          document.getElementById("recordsContainer").innerHTML = "";
+        });
+
+        viewRecordsButton.addEventListener("click", handleViewRecords);
+        downloadButton.addEventListener("click", handleDownloadRecords);
+      } catch (error) {
+        console.error("Unable to initialize Asset History:", error);
+        alert("Unable to load asset history.");
+      }
+    });
+
+  </script>
+
+</body>
+
+</html>

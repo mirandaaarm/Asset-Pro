@@ -1,0 +1,78 @@
+/* ------- top bar layout ----------- */
+.top-bar {
+    width: 100%;
+    height: 70px;
+    padding: 0 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+
+    background-color: #222e86;
+    color: white;
+}
+
+/* --- top bar sections ------ */
+/* dividing bar into 3 sections */
+.top-bar-section {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.top-bar-section.left {
+    justify-content: flex-start;
+}
+
+.top-bar-section.right {
+    justify-content: flex-end;
+}
+
+/* -------- top bar buttons -------- */
+/* center title */
+.top-title {
+    margin: 0;
+    font-size: 22px;
+    text-align: center;
+}
+
+/* returns to main menu */
+.back-btn {
+    background-color: transparent;
+    color: white;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 6px 12px;
+}
+
+/* plain text button */
+.reset-btn {
+    all: unset;
+    cursor: pointer;
+    font-size: 22px;
+    text-align: center;
+    color: inherit;
+}
+
+/* logout buttons */
+.logout-btn {
+    background-color: #9e1e1e;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-right: 25px;
+    border-radius: 5px;
+}
+
+.logout-btn:hover {
+    background-color: #cf2a2a;
+}

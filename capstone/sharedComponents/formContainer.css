@@ -1,0 +1,60 @@
+/* ------------ page layout ------- */
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    
+    /* reserving space for the scroll bar */
+    overflow-y: scroll;
+}
+
+/* prevents scrolling */
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Main view container below navbars */
+#view-container {
+    width: 100%;
+    padding: 4rem 1.5rem;
+    padding-top: 90px;
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+/* form container for displaying cards */
+.form-container {
+    width: min(900px, 100%);
+    padding: 2rem;
+
+    background: white;
+
+    border: 1px solid #dedede;
+    border-left: 3.5px solid #222e86;
+    border-radius: 12px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .07);
+}
+
+/* form header */
+.form-header {
+    margin-bottom: 2rem;
+}
+
+.form-header h1 {
+    margin: 0 0 0.75rem;
+    color: #192267;
+    font-size: 1.75rem;
+}
+
+.form-header p {
+    margin: 0;
+    color: #5f6368;
+    line-height: 1.6;
+}

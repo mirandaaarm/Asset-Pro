@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Menu</title>
+
+  <!-- shared styling -->
+  <link rel="stylesheet" href="../sharedComponents/topBar.css" />
+  <link rel="stylesheet" href="../sharedComponents/formContainer.css" />
+
+  <script src="../sharedComponents/logout.js"></script>
+
+  <style>
+    .content-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .welcome-text {
+      margin-top: 40px;
+      text-align: center;
+      max-width: 500px;
+      color: #555;
+      font-size: 20px;
+    }
+
+    .dashboard-text {
+      margin-bottom: 40px;
+      max-width: 80%;
+      color: #666;
+      font-size: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- top bar section -->
+  <div class="top-bar">
+    <div class="top-bar-section left">
+      <button class="back-btn" onclick="window.location.href='../index.html'">← Back to Main Menu</button>
+    </div>
+
+    <div class="top-bar-section center">
+      <button class="top-title reset-btn" onclick="resetView()">Asset Menu</button>
+    </div>
+
+    <div class="top-bar-section right">
+      <button class="logout-btn">Log Out</button>
+    </div>
+  </div>
+
+  <!-- asset-bar section -->
+  <div id="asset-bar-placeholder"></div>
+
+  <!-- view section -->
+  <div id="view-container">
+    <div class="content-wrapper">
+      <h2 class="welcome-text">
+        Welcome to the Asset Menu
+      </h2>
+      <p class="dashboard-text">
+        An asset is something static you want to track information about. Register an asset and create a template to get
+        started.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // navigation for assetBar
+    function navigateTo(page) {
+      window.location.href = page + ".html";
+    }
+
+    // inserting assetBar
+    fetch('/sharedComponents/assetBar.html')
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById('asset-bar-placeholder').innerHTML = html;
+      })
+      .catch(err => {
+        console.error("Asset bar failed to load:", err);
+      });
+  </script>
+</body>
+
+</html>

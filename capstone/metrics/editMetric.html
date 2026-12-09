@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metric Menu | Edit Metric</title>
+
+  <!-- shared API functions to read/write data -->
+  <script src="../API_Functions/postRecords.js"></script>
+
+  <!-- shared styling -->
+  <link rel="stylesheet" href="../sharedComponents/topBar.css" />
+  <link rel="stylesheet" href="../sharedComponents/formContainer.css" />
+
+  <!-- logout button functionality -->
+  <script src="../sharedComponents/logout.js"></script>
+
+  <script src="../API_Functions/metrics.js"></script>
+
+  <style>
+    /* ------- template selectors ------------ */
+    .form-container label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #333;
+      font-weight: 600;
+    }
+
+    #assetSelector,
+    #metricSelector {
+      width: 50%;
+      padding: 0.8rem 0.9rem;
+      margin-bottom: 1.75rem;
+      box-sizing: border-box;
+
+      color: #333;
+      background-color: white;
+
+      border: 1px solid #ccc;
+      border-radius: 6px;
+
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    #assetSelector:focus,
+    #metricSelector:focus {
+      outline: none;
+      border-color: #3e50d3;
+      box-shadow: 0 0 0 3px rgba(62, 80, 211, 0.14);
+    }
+
+    /* ------- editing area --------- */
+    #editFormArea {
+      margin-top: 0;
+      padding-top: 0;
+      color: #333;
+    }
+
+    #editFormArea.active {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e5e5;
+      color: #333;
+    }
+
+    #editFormArea h3 {
+      margin: 0 0 1.25rem;
+      color: #222e86;
+      font-size: 1.2rem;
+      font-style: normal;
+    }
+
+    /* --------- dynamic fields ---------- */
+    .field-entry {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .field-entry input {
+      flex: 1;
+      width: auto;
+      padding: 0.8rem 0.9rem;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .field-entry input:focus {
+      outline: none;
+      border-color: #3e50d3;
+      box-shadow: 0 0 0 3px rgba(62, 80, 211, 0.14);
+    }
+
+    /* ---------- delete buttons --------------- */
+    .field-entry button {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+
+      background-color: rgba(231, 140, 140, 0.178);
+      color: #b42318;
+
+      border: 1px solid #b42318;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .field-entry button:hover {
+      background-color: #fff1f0;
+    }
+
+    #deleteTemplate-btn {
+      background-color: rgba(231, 140, 140, 0.178);
+      color: #b42318;
+      border: 1px solid #b42318;
+    }
+
+    #deleteTemplate-btn:hover {
+      background-color: #fff1f0;
+    }
+
+    /* ---- actions buttons --------- */
+    #newField-btn,
+    #saveChanges-btn,
+    #deleteTemplate-btn {
+      padding: 0.75rem 1rem;
+
+      border-radius: 6px;
+      cursor: pointer;
+
+      font-family: inherit;
+      font-size: 0.95rem;
+
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    #newField-btn,
+    #saveChanges-btn {
+      background-color: #3e50d3;
+      color: white;
+      border: 1px solid #3e50d3;
+    }
+
+    #newField-btn:hover,
+    #saveChanges-btn:hover {
+      background-color: #222e86;
+      border-color: #222e86;
+    }
+
+    #newField-btn {
+      margin-bottom: 1rem;
+    }
+
+    /* wraps save changes and delete template */
+    .edit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- top bar section -->
+  <div class="top-bar">
+    <div class="top-bar-section left">
+      <button class="back-btn" onclick="window.location.href='../index.html'">← Back to Main Menu</button>
+    </div>
+
+    <div class="top-bar-section center">
+      <button class="top-title reset-btn" onclick="window.location.href='metrics.html'">Metric Menu</button>
+    </div>
+
+    <div class="top-bar-section right">
+      <button class="logout-btn">Log Out</button>
+    </div>
+  </div>
+
+  <!-- button row section -->
+  <div id="metric-bar-placeholder"></div>
+
+  <!-- dynamic view container -->
+  <div id="view-container">
+    <div class="form-container">
+      <div class="form-header">
+        <h1>Edit a Metric Template</h1>
+
+        <p> Select the asset this metric belongs to, then select the associated metric template to
+          update its fields or delete the entire template. Changes will affect future entries. Existing
+          records will not be changed.
+        </p>
+      </div>
+
+      <!-- Form selector dropdown -->
+      <label for="assetSelector">Select an Asset:</label>
+      <select id="assetSelector">
+        <option value="">-- Select--</option>
+      </select>
+
+      <label for="metricSelector">Select a Metric:</label>
+      <select id="metricSelector">
+        <option value="">-- Select--</option>
+      </select>
+
+      <!-- Dynamic edit area -->
+      <div id="editFormArea"></div>
+
+    </div>
+
+    <script>
+      // function for page navigation
+      function navigateTo(page) {
+        window.location.href = page + ".html";
+      }
+
+      // inserting metricBar into placeholder
+      fetch('/sharedComponents/metricBar.html')
+        .then(res => res.text())
+        .then(html => {
+          document.getElementById('metric-bar-placeholder').innerHTML = html;
+        })
+        .catch(err => {
+          console.error("Metric bar failed to load:", err);
+        });
+
+      // asset templates
+      let assetTemplates = [];
+
+      // metric templates
+      let metricTemplates = [];
+
+
+      // populating template dropdowns ------
+      function populateAssetDropdown() {
+        const assetDropdown = document.getElementById("assetSelector");
+
+        // Reset dropdown before inserting current data
+        assetDropdown.innerHTML ='<option value="">-- Select --</option>';
+
+        assetTemplates.forEach((asset) => {
+          const option = document.createElement("option");
+
+          option.value = asset._id;
+          option.textContent = asset.title;
+
+          assetDropdown.appendChild(option);
+        });
+      }
+
+      function populateMetricDropdown(assetId) {
+        const metricDropdown =document.getElementById("metricSelector");
+
+        // Reset the dropdown every time a new asset is selected
+        metricDropdown.innerHTML = '<option value="">-- Select --</option>';
+
+        // Find metric templates associated with the selected asset template
+        const matchingMetrics = metricTemplates.filter((metric) => metric.templateId === assetId);
+
+        matchingMetrics.forEach((metric) => {const option = document.createElement("option");
+          // Store the metric template's MongoDB ID
+          option.value = metric._id;
+
+          // Display the readable metric title
+          option.textContent = metric.MetricTitle;
+
+          metricDropdown.appendChild(option);
+        });
+      }
+
+      // creating an editable field row with delete button
+      function addEditField(container, value = "") {
+        const fieldRow = document.createElement("div");
+        fieldRow.className = "field-entry";
+
+        const fieldInput = document.createElement("input");
+
+        fieldInput.type = "text";
+        fieldInput.value = value;
+        fieldInput.placeholder = "Field title";
+
+        const deleteFieldButton = document.createElement("button");
+        deleteFieldButton.type = "button";
+        deleteFieldButton.textContent = "✕";
+        deleteFieldButton.setAttribute(
+          "aria-label",
+          `Remove ${value || "field"}`
+        );
+
+        deleteFieldButton.addEventListener("click", function () {fieldRow.remove();});
+
+        fieldRow.append(fieldInput, deleteFieldButton);
+        container.appendChild(fieldRow);
+      }
+
+
+      // building editor view --------
+
+      // displaying metric template
+      function displayMetricEditor(metricId) {
+        const editArea = document.getElementById("editFormArea");
+
+        // finding metric template w/ id
+        const selectedMetric = metricTemplates.find((metric) => metric._id === metricId);
+
+        if (!selectedMetric) {
+          editArea.innerHTML = "";
+          return;
+        }
+
+        // Clear anything from the previously selected metric
+        editArea.innerHTML = "";
+
+        // metric title
+        const heading = document.createElement("h3");
+        heading.textContent = `Editing “${selectedMetric.MetricTitle}”`;
+        editArea.appendChild(heading);
+
+        // new field button
+        const addFieldButton = document.createElement("button");
+
+        addFieldButton.type = "button";
+        addFieldButton.id = "newField-btn";
+        addFieldButton.textContent = "Add New Field";
+
+        editArea.appendChild(addFieldButton);
+
+        // editable field list
+        const fieldList = document.createElement("div");
+        fieldList.id = "editFields";
+
+        selectedMetric.fieldValues.forEach((field) => {
+          addEditField(fieldList, field);
+        });
+
+        editArea.appendChild(fieldList);
+
+        addFieldButton.addEventListener("click", function () {
+          addEditField(fieldList);
+        });
+
+        // action buttons
+        const actionContainer = document.createElement("div");
+        actionContainer.className = "edit-actions";
+
+        // save changes button
+        const saveButton = document.createElement("button");
+
+        saveButton.type = "button";
+        saveButton.id = "saveChanges-btn";
+        saveButton.textContent = "Save Changes";
+
+        // delete template button
+        const deleteButton = document.createElement("button");
+
+        deleteButton.type = "button";
+        deleteButton.id = "deleteTemplate-btn";
+        deleteButton.textContent = "Delete Template";
+
+        actionContainer.append(saveButton, deleteButton);
+
+        editArea.appendChild(actionContainer);
+
+        // save button functionality -----------
+        saveButton.addEventListener("click", async function () {
+          const updatedFields = Array.from(
+            document.querySelectorAll("#editFields input")
+          )
+            .map((input) => input.value.trim())
+            .filter((value) => value !== "");
+
+          if (updatedFields.length === 0) {
+            alert("The metric template must contain at least one field.");
+            return;
+          }
+
+          const updatedMetricTemplate = {
+            MetricTitle: selectedMetric.MetricTitle,
+            templateId: selectedMetric.templateId,
+            timestamp: new Date().toLocaleString(),
+            userId: 0,
+            fieldValues: updatedFields
+          };
+
+          try {
+            await updateMetricTemplate(
+              selectedMetric._id,
+              updatedMetricTemplate
+            );
+
+            alert("Changes Saved!");
+            location.reload();
+
+          } catch (error) {
+            console.error("Update failed:", error);
+            alert("Failed to save changes.");
+          }
+        });
+
+        // delete button functionality ----------
+        deleteButton.addEventListener("click", async function () {
+          const confirmed = confirm(
+            `Delete "${selectedMetric.MetricTitle}"?`
+          );
+
+          if (!confirmed) {
+            return;
+          }
+
+          try {
+            await deleteMetricTemplate(selectedMetric._id);
+
+            alert("Template deleted successfully.");
+
+            // Remove it from local page data
+            metricTemplates = metricTemplates.filter(
+              (metric) => metric._id !== selectedMetric._id
+            );
+
+            // Refresh metric dropdown for the currently selected asset
+            const assetId =
+              document.getElementById("assetSelector").value;
+
+            populateMetricDropdown(assetId);
+
+            document.getElementById("editFormArea").innerHTML = "";
+
+          } catch (error) {
+            console.error("Delete failed:", error);
+            alert("Unable to delete metric template.");
+          }
+        });
+      }
+
+      // asset dropdown change ---------
+      /*
+      when selecting an asset: clear previous metric editor, find metrics associated
+      w/ that asset, populate dropdown
+      */
+
+      function handleAssetChange() {
+        const assetDropdown = document.getElementById("assetSelector");
+        const selectedAssetId = assetDropdown.value;
+
+        // clearing previous editor
+        document.getElementById("editFormArea").innerHTML = "";
+
+        // Remove divider because no metric is currently selected
+        editFormArea.classList.remove("active");
+
+        if (!selectedAssetId) {
+          // no asset is selected, so reset the Metric dropdown
+
+          document.getElementById("metricSelector").innerHTML = '<option value="">-- Select Metric --</option>';
+          return;
+        }
+
+        populateMetricDropdown(selectedAssetId);
+      }
+
+      // metric dropdown change -----------
+      function handleMetricChange() {
+        const metricDropdown = document.getElementById("metricSelector");
+        const selectedMetricId = metricDropdown.value;
+
+        // Clear the previous editor
+        editFormArea.innerHTML = "";
+
+        // Remove divider when no metric is selected
+        editFormArea.classList.remove("active");
+
+        if (!selectedMetricId) {
+          document.getElementById("editFormArea").innerHTML = "";
+          return;
+        }
+
+        // Show divider now that a metric has been selected
+        editFormArea.classList.add("active");
+
+        displayMetricEditor(selectedMetricId);
+      }
+
+      // initialize page ---------
+      document.addEventListener("DOMContentLoaded", async function () {
+        try {
+          // retrieve asset templates from backend
+          assetTemplates = await getTemplates();
+
+          // retrieve metric templates from backend
+          metricTemplates = await getMetricTemplates();
+
+          // fill first dropdown 
+          populateAssetDropdown();
+
+          const assetDropdown = document.getElementById("assetSelector");
+          const metricDropdown = document.getElementById("metricSelector");
+
+          assetDropdown.addEventListener("change", handleAssetChange);
+          metricDropdown.addEventListener("change", handleMetricChange);
+
+        } catch (error) {
+          console.error("Unable to initialize Edit Metric:", error);
+
+          alert("Unable to load asset and metric templates.");
+        }
+      }
+      );
+    </script>
+
+</body>
+
+</html>
